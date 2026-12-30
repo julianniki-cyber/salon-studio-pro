@@ -2049,6 +2049,7 @@ const accFromDoc=(id,d)=>({id,name:d.name||'',owner:d.owner||'',phone:d.phone||'
 const setUrl=slug=>{try{history.replaceState(null,'',APP_BASE+(slug||'')+location.hash)}catch(e){}};
 
 async function cloudBoot(){gate('loading');if(!await fbInit())return gate('offline');
+ const q0=new URLSearchParams(location.search);if(q0.get('mode')==='resetPassword'&&q0.get('oobCode')){let em='';try{em=await FBA.verifyPasswordResetCode(q0.get('oobCode'))}catch(e){return gate('creset',{bad:true})}return gate('creset',{code:q0.get('oobCode'),em})}
  FBA.onAuthStateChanged(u=>{if(!authBusy)routeUser(u)})}
 async function isAdmin(u){try{return(await FBS.doc('admins/'+u.uid).get()).exists}catch(e){return false}}
 async function routeUser(u){const q=new URLSearchParams(location.search);
@@ -2134,6 +2135,8 @@ Object.assign(GV,{
  <div style="text-align:center"><button class="lnk" data-g="clogin" style="margin-top:12px">${T('Manager login')}</button></div>`
  :`<h2>${T('Staff login')}</h2><p class="mute sm">${T('Open the salon link your manager sent you, for example {0}',[esc(appUrl('yoursalon'))+'?staff'])}</p>${backHome}`),
  cforgot:()=>auth(`<h2>${T('Forgot your password?')}</h2><p class="mute sm">${T('For your safety, we reset passwords ourselves. Message us from your registered mobile number and we will set a new one for you.')}</p>${BRAND.whatsapp?`<a class="btn gold" style="text-decoration:none;width:100%;justify-content:center" target="_blank" rel="noopener" href="${waBrand('Hi! I forgot my '+BRAND.name+' password. Please reset it.'+(SLUGINFO?' Salon: '+SLUGINFO.name:''))}">${T('Message us on WhatsApp')}</a>`:''}<button class="lnk" data-g="clogin">${T('Back')}</button>`),
+ creset:o=>auth(o.bad?`<h2>${T('This link has expired')}</h2><p class="mute sm">${T('Password links work once and for a short time. Ask for a new one.')}</p><a class="btn" style="text-decoration:none;width:100%;justify-content:center" href="${APP_BASE}?admin">${T('Back to team login')}</a>`
+ :`<h2>${T('Set your password')}</h2><p class="mute sm">${esc(o.em)}</p><form data-f="creset"><div class="fg2" style="grid-template-columns:1fr"><label>${T('New password (at least 8 characters)')}<input name="n" type="password" minlength="8" required autocomplete="new-password"></label><label>${T('Type it again')}<input name="n2" type="password" minlength="8" required autocomplete="new-password"></label></div><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">${T('Save password')}</button></form>`),
  cadmin:()=>auth(`<h2>${T('Team login')}</h2><p class="mute sm">${T('For the {0} team.',[esc(BRAND.name)])}</p><form data-f="cadmin"><div class="fg2" style="grid-template-columns:1fr"><label>Email<input name="e" type="email" required autocomplete="username"></label><label>${T('Password')}<input name="pw" type="password" required autocomplete="current-password"></label></div><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">${T('Log in')}</button></form><button class="lnk" data-g="cadmreset">${T('Set or reset my password by email')}</button>`),
  cpanel:()=>{setTimeout(loadSalons,0);return `<div class="adm"><div class="lin"><header class="lnav">${mark()}<span class="row"><button class="btn ghost lgh" data-g="cadmout">Log out</button></span></header>
  <div class="card" style="margin-bottom:18px"><div class="row sp"><h3>Salons</h3><span class="row"><span class="note" id="slNote"></span><button class="btn sm ghost" data-g="cslrefresh">Refresh</button></span></div><div id="slBody" style="margin-top:12px"></div></div>
@@ -2154,6 +2157,9 @@ Object.assign(FORMS,{
  async clogin(fd){gErr(T('Logging in…'));try{await FBA.signInWithEmailAndPassword(ownerEmail(fd.get('p')),String(fd.get('pw')))}catch(e){gErr(authMsg(e))}},
  async cadmin(fd){gErr(T('Logging in…'));let u;try{u=(await FBA.signInWithEmailAndPassword(String(fd.get('e')).trim(),String(fd.get('pw')))).user}catch(e){return gErr(/credential|password|not-found/.test(e.code||'')?'Wrong email or password.':authMsg(e))}
   if(!await isAdmin(u)){await FBA.signOut();return gErr('This account is not on the team.')}gate('cpanel')},
+ async creset(fd){const n=String(fd.get('n'));if(n.length<8)return gErr(T('Use at least 8 characters.'));if(n!==String(fd.get('n2')))return gErr(T('The two don’t match.'));
+  try{await FBA.confirmPasswordReset(gArg.code,n)}catch(e){return gErr(e.code==='auth/expired-action-code'||e.code==='auth/invalid-action-code'?T('This link has expired. Ask for a new one.'):authMsg(e))}
+  toast(T('Password saved. Log in now.'));try{history.replaceState(null,'',APP_BASE+'?admin')}catch(e){}gate('cadmin')},
  async cpacks(fd){const n=Math.min(200,Math.max(1,+fd.get('n')||1)),L=[];for(let i=0;i<n;i++)L.push(await makePack());const FV=firebase.firestore.FieldValue;
   try{for(let i=0;i<L.length;i+=400){const b=FBS.batch();L.slice(i,i+400).forEach(c=>b.set(FBS.doc('packs/'+c.replace(/-/g,'')),{used:false,at:FV.serverTimestamp(),made:today()}));await b.commit()}}catch(e){toast('Could not save codes: '+(e.message||e.code));return}
   showPacks(L,`${L.length} new codes saved online. Each works once.`)}});
