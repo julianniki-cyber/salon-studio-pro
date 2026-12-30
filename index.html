@@ -24,6 +24,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 .lockc{text-align:center;max-width:520px;margin:30px auto;padding:30px}.lockc>svg{width:46px;height:46px;stroke:var(--wine2,#8a1f4a);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tabs a .lk{width:14px;height:14px;margin-left:auto;opacity:.7}.tiles .lk{display:none}
 .packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}.packs code{background:#f6eef1;padding:8px;border-radius:8px;text-align:center;font-size:15px;letter-spacing:1px}
+.spinner{width:34px;height:34px;margin:0 auto;border:3px solid var(--line,#efe1dc);border-top-color:var(--wine2,#8a1f4a);border-radius:50%;animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <style>
@@ -903,7 +904,7 @@ function route(){const h=location.hash.slice(1);cur=TABS.some(t=>t[0]===h)?h:'da
 addEventListener('hashchange',route);
 
 function render(){if(!ACC)return;if(SP){buildIdx();drawPortal();return}buildIdx();const st=ST();$('#salonName').textContent=st.name;
- $('#subline').textContent=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#subcity').textContent=st.city||'Client manager';if(CU){if(!$('#logo img'))$('#logo').innerHTML=$('#mlogo').innerHTML=`<img src="${CU.dir}mark-96.png" alt="">`}else $('#logo').textContent=$('#mlogo').textContent=(st.name.trim()[0]||'S').toUpperCase();const pln=planLine(ACC);$('#sideFoot').innerHTML=`${pln?`<a href="#plan" style="color:#fff;font-weight:600">${pln}</a><br>`:''}Saved on this device only. Back up from Setup.<br><button class="lnk" data-act="logout" style="color:#fff">Log out</button>`;if(pln)$('#subline').textContent+=' · '+pln;
+ $('#subline').textContent=new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#subcity').textContent=st.city||'Client manager';if(CU){if(!$('#logo img'))$('#logo').innerHTML=$('#mlogo').innerHTML=`<img src="${CU.dir}mark-96.png" alt="">`}else $('#logo').textContent=$('#mlogo').textContent=(st.name.trim()[0]||'S').toUpperCase();const pln=planLine(ACC);$('#sideFoot').innerHTML=`${pln?`<a href="#plan" style="color:#fff;font-weight:600">${pln}</a><br>`:''}${ACC&&ACC.cloud?'Saved securely online.':'Saved on this device only. Back up from Setup.'}<br><button class="lnk" data-act="logout" style="color:#fff">Log out</button>`;if(pln)$('#subline').textContent+=' · '+pln;
  document.title=st.name+' · '+BRAND.name;
  const R={dash:rDash,sales:rSales,clients:rClients,visits:rVisits,appts:rAppts,members:rMembers,rewards:rRewards,content:rContent,messages:rMessages,setup:rSetup,stock:rStock,staff:rStaff,plan:rPlan};
  try{if(isLocked(cur))rLocked(cur);else R[cur]()}catch(e){console.error(e)}try{rStockAlert()}catch(e){console.error(e)}try{staffBadge()}catch(e){console.error(e)}}
@@ -1323,8 +1324,8 @@ document.addEventListener('click',e=>{if(e.target.closest('.spanel a,.spanel [da
  starter,demo,clearDemo,
  closeSheet,
  logout:()=>logout(),
- chPin:()=>modal({title:'Change PIN',submit:'Save PIN',body:'<div class="fg2"><label>Current PIN<input name="o" type="password" inputmode="numeric" maxlength="4" required></label><label>New 4-digit PIN<input name="n" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div>',async onSubmit(fd){if((await sha(ACC.id+':'+fd.get('o')))!==ACC.pin){toast('Current PIN is wrong');return false}if(!/^\d{4}$/.test(fd.get('n'))){toast('PIN must be 4 digits');return false}ACC.pin=await sha(ACC.id+':'+fd.get('n'));updAcc(ACC);toast('PIN changed')}}),
- rmSalon:()=>confirmBox('Remove this salon from this device?',T("All of <b>{0}</b>'s clients, visits and settings on this device will be deleted. Copy a backup first if you need it.",[esc(ACC.name)]),()=>{try{localStorage.removeItem(LK)}catch(e){}saveAccounts(accounts().filter(a=>a.id!==ACC.id));setTimeout(logout,0)}),
+ chPin:()=>ACC.cloud?cloudChangePw(false):modal({title:'Change PIN',submit:'Save PIN',body:'<div class="fg2"><label>Current PIN<input name="o" type="password" inputmode="numeric" maxlength="4" required></label><label>New 4-digit PIN<input name="n" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div>',async onSubmit(fd){if((await sha(ACC.id+':'+fd.get('o')))!==ACC.pin){toast('Current PIN is wrong');return false}if(!/^\d{4}$/.test(fd.get('n'))){toast('PIN must be 4 digits');return false}ACC.pin=await sha(ACC.id+':'+fd.get('n'));updAcc(ACC);toast('PIN changed')}}),
+ rmSalon:()=>ACC.cloud?toast(T('Your salon is saved online. Use Log out instead.')):confirmBox('Remove this salon from this device?',T("All of <b>{0}</b>'s clients, visits and settings on this device will be deleted. Copy a backup first if you need it.",[esc(ACC.name)]),()=>{try{localStorage.removeItem(LK)}catch(e){}saveAccounts(accounts().filter(a=>a.id!==ACC.id));setTimeout(logout,0)}),
  bill:()=>billModal(id),
  bkResume:()=>bkRun(id),bkDel:()=>del('campaigns',id),
  more:()=>openSheet(`<h3>More</h3><div class="tiles">${MORE.map(k=>tile(k,TABS.find(t=>t[0]===k)[1])).join('')}${tile('clients','Log out','logout')}</div>`),
@@ -1388,7 +1389,7 @@ slogin:acc=>{if(!acc){const L=portalAccs();return auth(`<h2>Staff login</h2><p c
  <div class="accs">${st.length?st.map(x=>`<button data-g="sstaff" data-id="${esc(x.id)}">${av(x.name)}<span><b>${esc(x.name)}</b><small>${esc(x.role||'')}</small></span></button>`).join(''):'<p class="empty">No staff logins yet. Ask your manager to create one on the Staff page.</p>'}</div>
  <div style="text-align:center"><button class="lnk" data-g="mgr" style="margin-top:12px">Manager login</button></div>`)},
 spin:({acc,s})=>auth(`<div style="text-align:center">${av(s.name,1)}<h2 style="margin:10px 0 4px">${esc(s.name)}</h2><p class="mute sm">Enter your staff PIN</p>
-<div class="dots" id="dots">${'<i></i>'.repeat(4)}</div><p class="sm down" id="pinMsg" style="min-height:22px"></p>
+<div class="dots" id="dots">${'<i></i>'.repeat(SPL())}</div><p class="sm down" id="pinMsg" style="min-height:22px"></p>
 <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-g="skey" data-k="${n}">${n}</button>`).join('')}<span></span><button data-g="skey" data-k="0">0</button><button data-g="skey" data-k="del" aria-label="Delete">⌫</button></div>
 <p class="note">Forgot your PIN? Ask your manager to set a new one.</p><button class="lnk" data-g="slogin">Not you?</button></div>`),
 code:()=>auth(`<h2>Start your free trial</h2><p class="mute sm">Enter the code from your trial pack (like ABC-DEF-GHJK), or paste the trial link we sent you.</p>
@@ -1397,13 +1398,13 @@ ${!ALLOW_SELF_TRIAL&&BRAND.whatsapp?`<p class="sm mute" style="margin-top:16px">
 trial:info=>auth(`<h2>${info&&(info.o||info.n)?'Welcome, '+esc(first(info.o||info.n)):'Start your free trial'}</h2><p class="mute sm">${info?T('Your free Premium trial of {0} runs until <b>{1}</b>. Enter your salon details and set a PIN.',[esc(BRAND.name),fmtD(info.e)]):`Try Premium free for ${TRIAL_DAYS} days.`}</p>
 <form data-f="trial"><div class="fg2" style="grid-template-columns:1fr"><label>Salon name<input name="n" required value="${esc(info?.n)}"></label><label>Owner name<input name="o" required value="${esc(info?.o)}"></label>
 <label>Phone<input name="p" required inputmode="tel" value="${esc(info?.p)}"></label><label>City<input name="c" value="${esc(info?.c)}"></label>
-<label>Create a 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label><label>Type the PIN again<input name="pin2" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div>
-<p class="sm down" id="gErr"></p><button class="btn gold" style="width:100%">Open my salon</button></form><p class="note">Your salon's data is saved on this device. Use Setup → Copy backup to keep a copy.</p>${USAGE_URL?'<p class="note">During the trial, usage numbers (counts and totals only, never client names or phone numbers) are shared with our team so we can help you.</p>':''}<button class="lnk" data-g="home">Back</button>`),
+${CLOUD?`<label>Create a password (at least 6 characters)<input name="pin" type="password" minlength="6" required autocomplete="new-password"></label><label>Type the password again<input name="pin2" type="password" minlength="6" required autocomplete="new-password"></label>`:`<label>Create a 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label><label>Type the PIN again<input name="pin2" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label>`}</div>
+<p class="sm down" id="gErr"></p><button class="btn gold" style="width:100%">Open my salon</button></form><p class="note">${CLOUD?'You log in with your mobile number and this password. Your salon\'s data is saved securely online and backed up.':'Your salon\'s data is saved on this device. Use Setup → Copy backup to keep a copy.'}</p>${USAGE_URL?'<p class="note">During the trial, usage numbers (counts and totals only, never client names or phone numbers) are shared with our team so we can help you.</p>':''}<button class="lnk" data-g="home">Back</button>`),
 expired:acc=>authW(`<h2>${acc.trial?T('Your free trial has ended'):acc.life?T('Yearly server charges are due'):T('Your plan has ended')}</h2><p class="mute sm">${acc.life?T("{0}'s server charges were paid until {1}. Pay {2} to continue for another year.",[esc(acc.name),fmtD(acc.ends),inr(SERVER_FEE)]):T("{0}'s {1} ended on {2}. Choose a plan to keep using the app.",[esc(acc.name),acc.trial?T('trial'):PLANS[subOf(acc)].name+' '+T('plan'),fmtD(acc.ends)])} ${T('Your data is safe on this device.')}</p>
 ${acc.life?(BRAND.whatsapp?`<a class="btn gold" style="text-decoration:none" target="_blank" rel="noopener" href="${waBrand(`Hi! I would like to pay the ${inr(SERVER_FEE)} yearly server charge for ${acc.name} (${acc.phone}).`)}">${T('Pay {0} server charges',[inr(SERVER_FEE)])}</a>`:''):planGrid(acc)}
-<h3 style="margin-top:20px">${T('Paid already?')}</h3><p class="sm mute">${T('Enter the unlock code we sent you.')}</p>
+${CLOUD?`<p class="note" style="margin-top:16px">${T('Paid already? This screen unlocks by itself as soon as we switch on your plan.')}</p><div class="row" style="margin-top:12px"><button class="btn ghost sm" data-g="bk">Copy my data backup</button><button class="lnk" data-g="clogout">Log out</button></div>`:''}<div ${CLOUD?'hidden':''}><h3 style="margin-top:20px">${T('Paid already?')}</h3><p class="sm mute">${T('Enter the unlock code we sent you.')}</p>
 <form data-f="extend" style="margin-top:8px"><label>Unlock code<input name="c" required autocomplete="off"></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Unlock</button></form>
-<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-g="bk">Copy my data backup</button><button class="lnk" data-g="login">Other salon</button></div>`),
+<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-g="bk">Copy my data backup</button><button class="lnk" data-g="login">Other salon</button></div></div>`),
 forgot:acc=>auth(`<h2>Reset your PIN</h2><p class="mute sm">Ask us for a PIN reset code for ${esc(acc.name)}, then set a new PIN.</p>
 <form data-f="reset"><div class="fg2" style="grid-template-columns:1fr"><label>Reset code<input name="c" required></label><label>New 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label></div><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Save new PIN</button></form><button class="lnk" data-g="back">Back</button>`),
 admin:()=>auth(`<h2>Team login</h2><p class="mute sm">For the ${esc(BRAND.name)} team to create trial links.</p><form data-f="admin"><label>Team PIN<input name="pin" type="password" inputmode="numeric" required autofocus></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Continue</button></form><button class="lnk" data-g="home">Back</button>`),
@@ -1450,7 +1451,7 @@ async function loadUsage(){const body=$('#usBody'),note=$('#usNote');if(!body)re
 G.addEventListener('click',e=>{if(e.target.id==='usRefresh')loadUsage()});
 const authW=inner=>`<div class="auth"><div style="width:min(1000px,100%)"><div class="row sp" style="margin-bottom:18px;color:#fff">${mark()}${I18.picker()}</div><div class="authc">${inner}</div></div></div>`;
 const auth=inner=>`<div class="auth"><div style="width:min(440px,100%)"><div class="row sp" style="margin-bottom:18px;color:#fff">${mark()}${I18.picker()}</div><div class="authc">${inner}</div></div></div>`;
-function gate(v,arg){gView=v;gArg=arg;pinBuf='';setBrand(['pin','forgot','expired','slogin'].includes(v)&&arg&&arg.id?custOf(arg):v==='spin'&&arg?custOf(arg.acc):null);SP=null;if(v==='panel')setTimeout(loadUsage,0);document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
+function gate(v,arg){if(CLOUD){const M={login:'clogin',slogin:'cslogin',admin:'cadmin',panel:'cpanel',forgot:'cforgot'};if(M[v]){if(v==='slogin'||v==='login')return cloudLoginScreen(v==='slogin');v=M[v]}}gView=v;gArg=arg;pinBuf='';setBrand(['pin','forgot','expired','slogin'].includes(v)&&arg&&arg.id?custOf(arg):v==='spin'&&arg?custOf(arg.acc):null);SP=null;if(v==='panel')setTimeout(loadUsage,0);document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
 const gErr=m=>{const e=$('#gErr');if(e)e.textContent=m};
 const drawDots=()=>{const d=$('#dots');if(d)[...d.children].forEach((i,k)=>i.classList.toggle('f',k<pinBuf.length))};
 async function pinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;drawDots();
@@ -1465,9 +1466,9 @@ function admShow(title,code,msg,phone,isLink){const o=$('#admOut');o.hidden=fals
  <div class="row" style="margin-top:12px"><button class="btn ghost" id="aC1">Copy ${isLink?'link':'code'}</button><button class="btn ghost" id="aC2">Copy message</button><a class="btn gold" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(phone)}?text=${encodeURIComponent(msg)}">Send on WhatsApp</a></div>`;
  $('#aC1').onclick=()=>copy(code);$('#aC2').onclick=()=>copy(msg);o.scrollIntoView({behavior:'smooth'})}
 const FORMS={
- async code(fd){const pk=await readPack(fd.get('c'));if(pk){if(accounts().some(a=>a.pack===pk))return gErr('This trial code has already been used.');return gate('trial',{pack:pk,k:'premium',e:addDays(today(),TRIAL_DAYS)})}
+ async code(fd){const pk=await readPack(fd.get('c'));if(pk&&CLOUD)return cloudPackCheck(fd.get('c'));if(pk){if(accounts().some(a=>a.pack===pk))return gErr('This trial code has already been used.');return gate('trial',{pack:pk,k:'premium',e:addDays(today(),TRIAL_DAYS)})}
   const info=await readCode(fd.get('c'));if(!info||info.t!=='t')return gErr('That link or code is not valid. Check it was copied fully.');if(info.e<today())return gErr('This trial link has expired. Ask us for a new one.');gate('trial',info)},
- async trial(fd){const n=fd.get('n').trim(),p=fd.get('p').trim(),pin=fd.get('pin'),pin2=fd.get('pin2');
+ async trial(fd){if(CLOUD)return cloudSignup(fd);const n=fd.get('n').trim(),p=fd.get('p').trim(),pin=fd.get('pin'),pin2=fd.get('pin2');
   if(!/^\d{4}$/.test(pin))return gErr('The PIN must be 4 digits.');if(pin!==pin2)return gErr('The two PINs don\'t match.');if(ten(p).length<10)return gErr('Enter a 10-digit phone number.');
   const a=accounts();if(a.some(x=>ten(x.phone)===ten(p)))return gErr('This phone already has a salon on this device. Use Log in.');
   const info=gArg;const id=uid();const acc={id,name:n,owner:fd.get('o').trim(),phone:p,city:fd.get('c').trim(),created:today(),ends:info?info.e:addDays(today(),TRIAL_DAYS),plan:(info&&info.k)||'premium',trial:true,pack:(info&&info.pack)||'',pin:await sha(id+':'+pin)};
@@ -1501,21 +1502,22 @@ G.addEventListener('click',e=>{const el=e.target.closest('[data-g]');if(!el)retu
  if(g==='mgr'){const a=gArg;if(a&&a.demo)return (a.custom||a.demoPlan)?openPreview(a.custom||a.demoPlan):openDemo();return a?gate(a.ends&&a.ends<today()?'expired':'pin',a):gate('login')}
  if(g==='acc'){const a=accounts().find(x=>x.id===el.dataset.id);if(a&&a.demo)return (a.custom||a.demoPlan)?openPreview(a.custom||a.demoPlan):openDemo();if(a)gate(a.ends&&a.ends<today()?'expired':'pin',a);return}
  if(g==='forgot')return gate('forgot',gArg);if(g==='back')return gate('pin',gArg);
+ if(g==='bk'&&CLOUD)return cloudBackupCopy(gArg);
  if(g==='bk'){let raw='';try{raw=localStorage.getItem('ssp:data:'+gArg.id)||'{}'}catch(e){}return copy(raw)}
  if(g==='trial')return gate('trial',null);
  gate(g)});
-function enterApp(acc,fresh){if(acc.ends&&acc.ends<today())return gate('expired',acc);SP=null;try{sessionStorage.removeItem(STF_KEY)}catch(e){}
+async function enterApp(acc,fresh){if(acc.ends&&acc.ends<today())return gate('expired',acc);SP=null;try{sessionStorage.removeItem(STF_KEY)}catch(e){}
  ACC=acc;try{sessionStorage.setItem(SES_KEY,acc.id)}catch(e){}
- LK='ssp:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal();bkSel=null;setDirty=false;
+ if(acc.cloud){gate('loading');await cloudStore(acc.id);if(ACC!==acc)return;await cloudSettings(acc);const cp=$('[data-act=chPin]'),rm=$('[data-act=rmSalon]');if(cp)cp.textContent=T('Change password');if(rm)rm.hidden=true}else{LK='ssp:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal()}bkSel=null;setDirty=false;
  if(!S.settings.get('main'))put('settings',{id:'main',name:acc.name,city:acc.city||'',phone:acc.phone||''});
  gView='';G.hidden=true;G.innerHTML='';document.body.classList.remove('locked');
  applyCustom(acc);if(fresh||!location.hash)location.hash=fresh?'setup':'dash';route();if(FEAT('stock'))setTimeout(()=>stockPopup(false),900);if(FEAT('staff'))setTimeout(()=>{const n=reqN();if(n&&ACC&&!SP&&G.hidden)toast(T('{0} staff requests waiting on the Staff page',[n]))},2500);setTimeout(()=>report('open',true),1500);
  const dl=daysLeft(acc);if(dl!==null&&dl<=3&&!acc.demo)setTimeout(()=>toast(acc.trial?(dl<=0?T('Your trial ends today. Choose a plan in My plan.'):T('Your trial ends in {0} days. Choose a plan in My plan.',[dl])):(dl<=0?T('Your plan ends today. Renew in My plan.'):T('Your plan ends in {0} days. Renew in My plan.',[dl]))),3200)}
-function logout(){try{sessionStorage.removeItem(SES_KEY);localStorage.removeItem(SES_KEY)}catch(e){}ACC=null;applyCustom(null);COLS.forEach(c=>S[c]=new Map());gate('login')}
+function logout(){if(CLOUD&&ACC&&ACC.cloud)return cloudLogout();try{sessionStorage.removeItem(SES_KEY);localStorage.removeItem(SES_KEY)}catch(e){}ACC=null;applyCustom(null);COLS.forEach(c=>S[c]=new Map());gate('login')}
 function openDemo(){let a=accounts();let acc=a.find(x=>x.id==='demo');
  if(!acc){acc={id:'demo',name:'Glow Studio',owner:'Demo',phone:'0000000000',city:'Chennai',created:today(),pin:'',demo:true};a.push(acc);saveAccounts(a)}
  enterApp(acc);if(!S.clients.size){put('settings',{...ST(),id:'main',name:'Glow Studio',city:'Chennai',insta:'@glowstudio',phone:'98765 43210',address:'12 Anna Nagar Main Road, Chennai'});demo()}}
-function boot(){const q=new URLSearchParams(location.search);
+function boot(){if(CLOUD)return cloudBoot();const q=new URLSearchParams(location.search);
  if(q.has('trial')){readCode(q.get('trial')).then(info=>{if(info&&info.t==='t'&&info.e>=today())gate('trial',info);else{gate('code');gErr('This trial link is not valid or has expired.')}});return}
  if(q.has('pack')){gate('code');const t=G.querySelector('textarea[name=c]');if(t)t.value=q.get('pack');return}
  if(q.has('admin'))return gate('admin');
@@ -1581,8 +1583,8 @@ async function useUnlock(acc,c){const x=await readCode(c);if(!x||x.t!=='x'||ten(
  acc.ends=x.e;if(x.k&&PLANS[x.k])acc.plan=x.k;acc.trial=false;acc.life=!!x.l;updAcc(acc);return''}
 function rPlan(){const acc=ACC;$('#planBox').innerHTML=(acc.demo?`<div class="card pstat"><h2>${T('Demo')}</h2><p class="sm mute">${T('This is a demo salon. Plans apply to real salons.')}</p></div>`:planStatus(acc))+
  `<h3 style="margin:22px 0 10px">${acc.trial?T('Choose your plan'):T('Change or renew your plan')}</h3>${planGrid(acc)}
- <div class="card" style="margin-top:18px"><h3>${T('Have an unlock code?')}</h3><p class="sm mute">${T('After you pay, we send you a code. Paste it here.')}</p>${codeForm('ulF')}</div>`;
- $('#ulF').onsubmit=async e=>{e.preventDefault();const err=await useUnlock(ACC,new FormData(e.target).get('c'));if(err){$('#ulFE').textContent=err;return}toast(T('Unlocked until {0}',[fmtD(ACC.ends)]));applyCustom(ACC);route()}}
+ ${acc.cloud?`<p class="note" style="margin-top:14px">${T('After you pay, your new plan switches on here by itself. No code needed.')}</p>`:`<div class="card" style="margin-top:18px"><h3>${T('Have an unlock code?')}</h3><p class="sm mute">${T('After you pay, we send you a code. Paste it here.')}</p>${codeForm('ulF')}</div>`}`;
+ if(acc.cloud)return;$('#ulF').onsubmit=async e=>{e.preventDefault();const err=await useUnlock(ACC,new FormData(e.target).get('c'));if(err){$('#ulFE').textContent=err;return}toast(T('Unlocked until {0}',[fmtD(ACC.ends)]));applyCustom(ACC);route()}}
 function rLocked(k){const [f,title,desc]=NEEDS[k],need=minPlan(f);
  $('#lockBox').innerHTML=`<div class="card lockc"><svg viewBox="0 0 24 24">${IC.lock}</svg><h2>${T(title)}</h2><p class="mute">${T(desc)}</p><p><b>${T('Available on {0}',[PLAN_KEYS.slice(PLAN_KEYS.indexOf(need)).map(x=>PLANS[x].name).join(' & ')])}</b></p><a class="btn gold" href="#plan" style="text-decoration:none">${T('See plans')}</a></div>`}
 function upsell(f){const need=minPlan(f);modal({title:T('Upgrade to {0}',[PLANS[need].name]),submit:T('See plans'),body:`<p>${f==='wa'?T('Sending on WhatsApp is part of Standard and Premium.'):T('This is part of {0}.',[PLANS[need].name])}</p>`,onSubmit(){setTimeout(()=>location.hash='plan',0)}})}
@@ -1880,16 +1882,16 @@ const LST={pending:'Waiting for approval',approved:'Approved',rejected:'Rejected
 function accData(acc){try{return JSON.parse(localStorage.getItem('ssp:data:'+acc.id)||'{}')}catch(e){return{}}}
 const portalAccs=()=>accounts().filter(a=>{const c=custOf(a);return(c&&c.features.includes('staff'))||planHas(a,'staff')});
 const portalOn=acc=>{const c=acc&&custOf(acc);return!!(c&&c.features.includes('staff'))||(!!acc&&planHas(acc,'staff'))};
-function goStaff(acc){if(dlg.open)dlg.close();if(!acc){const L=portalAccs();if(L.length===1)acc=L[0]}gate('slogin',acc||null);if(acc)setBrand(custOf(acc))}
-async function spinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;drawDots();
- if(pinBuf.length<4)return;const {acc,s}=gArg;const ok=s.pin&&(await sha(s.id+':'+pinBuf))===s.pin;
+function goStaff(acc){if(dlg.open)dlg.close();if(CLOUD)return cloudLoginScreen(true);if(!acc){const L=portalAccs();if(L.length===1)acc=L[0]}gate('slogin',acc||null);if(acc)setBrand(custOf(acc))}
+async function spinKey(k){if(Date.now()<pinLock)return;if(k==='del')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<SPL())pinBuf+=k;drawDots();
+ if(pinBuf.length<SPL())return;const {acc,s}=gArg;if(CLOUD)return cloudStaffPin(s,pinBuf);const ok=s.pin&&(await sha(s.id+':'+pinBuf))===s.pin;
  if(ok){pinFails=0;return staffEnter(acc,s.id)}
  pinFails++;pinBuf='';const d=$('#dots');d.classList.add('shake');setTimeout(()=>{d.classList.remove('shake');drawDots()},400);
  if(pinFails>=5){pinLock=Date.now()+30000;pinFails=0;$('#pinMsg').textContent='Too many tries. Wait 30 seconds.'}else $('#pinMsg').textContent='Wrong PIN, try again.'}
-function staffEnter(acc,sid){try{sessionStorage.removeItem(SES_KEY);if(!acc.demo)localStorage.removeItem(SES_KEY);sessionStorage.setItem(STF_KEY,JSON.stringify({a:acc.id,s:sid}))}catch(e){}
- ACC=acc;LK='ssp:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal();applyCustom(acc);
+async function staffEnter(acc,sid){try{sessionStorage.removeItem(SES_KEY);if(!acc.demo)localStorage.removeItem(SES_KEY);sessionStorage.setItem(STF_KEY,JSON.stringify({a:acc.id,s:sid}))}catch(e){}
+ ACC=acc;if(acc.cloud){gate('loading');await cloudStore(acc.id);if(ACC!==acc)return}else{LK='ssp:data:'+acc.id;COLS.forEach(c=>S[c]=new Map());mode='local';loadLocal()}applyCustom(acc);
  if(dlg.open)dlg.close();closeSheet();SP={sid,m:today().slice(0,7),tab:'home'};gView='portal';gArg=null;document.body.classList.add('locked');G.hidden=false;drawPortal();scrollTo(0,0)}
-function staffOut(){const acc=ACC;try{sessionStorage.removeItem(STF_KEY)}catch(e){}SP=null;ACC=null;COLS.forEach(c=>S[c]=new Map());applyCustom(null);goStaff(acc)}
+function staffOut(){if(CLOUD&&ACC&&ACC.cloud)return cloudLogout(true);const acc=ACC;try{sessionStorage.removeItem(STF_KEY)}catch(e){}SP=null;ACC=null;COLS.forEach(c=>S[c]=new Map());applyCustom(null);goStaff(acc)}
 function myEntries(name,m){const R=RATES(),out=[];
  for(const v of all('visits')){if(v.kind==='membership'||!(v.date||'').startsWith(m))continue;const its=billItems(v),pa=itemPaid(v);
   its.forEach((it,k)=>{const pr=it.staff||v.stylist||'',cv=it.conv===undefined?pr:it.conv,roles=[];let e=0;
@@ -1956,7 +1958,7 @@ function drawPortal(){if(!SP||!ACC)return;const s=S.staff.get(SP.sid);
  G.innerHTML=`<div class="spw"><header class="sphead">${logo}<span class="row">${I18.picker()}</span></header>
  <div class="spin">${body}</div>
  <nav class="spnav">${SPT.map(([k,l])=>`<button type="button" class="${k===tab?'on':''}${k==='home'?' sphome':''}" data-sp="tab" data-t="${k}" aria-label="${l}">${k==='home'?`<b class="sphomeb">${spIco(k)}</b>`:spIco(k)}<span data-notr>${(I18.s||(x=>x))(l)}</span>${k==='profile'&&openFl?'<i class="spdot"></i>':''}${k==='leave'&&pend?'<i class="spdot amber"></i>':''}</button>`).join('')}</nav></div>`}
-function pinForm(){const s=S.staff.get(SP.sid);
+function pinForm(){if(ACC&&ACC.cloud)return cloudChangePw(true);const s=S.staff.get(SP.sid);
  modal({title:'Change PIN',submit:'Save',body:`<div class="fg2" style="grid-template-columns:1fr"><label>Current PIN<input name="old" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label><label>New 4-digit PIN<input name="pin" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label><label>Type the new PIN again<input name="pin2" type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label></div>`,
  async onSubmit(fd){const o=String(fd.get('old')),p1=String(fd.get('pin')),p2=String(fd.get('pin2'));
   if((await sha(s.id+':'+o))!==s.pin){toast('Current PIN is wrong');return false}
@@ -1985,7 +1987,7 @@ G.addEventListener('click',e=>{const el=e.target.closest('[data-sp]');if(!el||!S
 G.addEventListener('change',e=>{if(SP&&e.target.dataset.sp==='m'){SP.m=e.target.value||today().slice(0,7);drawPortal()}});
 addEventListener('storage',e=>{if(!ACC||e.key!==LK)return;loadLocal();if(SP)drawPortal();else render()});
 /* manager side: logins and requests */
-function sloginForm(id){const s=S.staff.get(id);if(!s)return;let newPin='';
+function sloginForm(id){const s=S.staff.get(id);if(!s)return;if(ACC&&ACC.cloud)return cloudStaffLoginForm(s);let newPin='';
  modal({title:T('Staff login for {0}',[s.name]),submit:'Save',body:`<p class="sm">${s.pin?'Login is on. Type a new PIN to change it.':'Create a 4-digit PIN for this person. They use it to open their own page: target, incentive, entries and leave.'}</p>
  <div class="fg2"><label>New 4-digit PIN<input name="pin" inputmode="numeric" pattern="\\d{4}" maxlength="4" autocomplete="off" ${s.pin?'':'required'}></label></div>
  ${s.pin?'<label class="chk"><input type="checkbox" name="off"> Turn off this login</label>':''}`,
@@ -1994,7 +1996,7 @@ function sloginForm(id){const s=S.staff.get(id);if(!s)return;let newPin='';
   put('staff',{...S.staff.get(id),pin:await sha(s.id+':'+pin)});newPin=pin},
  after(){if(newPin)setTimeout(()=>sloginDone(S.staff.get(id),newPin),60)}})}
 function sloginDone(s,pin){const link=location.origin+location.pathname+'?staff',msg=MSG('staffLogin',{name:first(s.name),salon:ST().name,link,pin});
- modal({title:'Staff login ready',body:`<ol class="sm" style="padding-left:18px;line-height:1.7"><li>Open the app on the salon's phone or computer.</li><li>On the PIN screen, tap <b>Staff login</b> (or open the link below).</li><li><span>${T('{0} taps their name and enters PIN {1}.',[esc(s.name),pin])}</span></li></ol>
+ modal({title:'Staff login ready',body:`<ol class="sm" style="padding-left:18px;line-height:1.7">${ACC&&ACC.cloud?'<li>'+T('Send them the link below. They open it on their own phone.')+'</li><li>'+T('They tap their name.')+'</li>':"<li>Open the app on the salon's phone or computer.</li><li>On the PIN screen, tap <b>Staff login</b> (or open the link below).</li>"}<li><span>${T('{0} taps their name and enters PIN {1}.',[esc(s.name),pin])}</span></li></ol>
  <div class="out" data-notr>${esc(link)}</div><div class="row" style="margin-top:12px"><button type="button" class="btn ghost" id="slCopy">Copy link</button>${s.phone?`<a class="btn gold" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(msg)}">Send login on WhatsApp</a>`:''}</div>
  <p class="note">Staff see only their own page. They cannot open bills, clients or other staff.</p>`,onMount(){$('#slCopy').onclick=()=>copy(link)}})}
 const reqN=()=>all('leaves').filter(x=>x.status==='pending').length+all('flags').filter(x=>x.status==='open').length;
@@ -2020,6 +2022,152 @@ function seedPortal(cu){if(!cu||!cu.features.includes('staff')||!ACC||!ACC.demo)
  if(!S.flags.size&&pr){const v=all('visits').filter(v=>v.kind!=='membership'&&(v.date||'')<=today()).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).find(v=>billItems(v).some(it=>(it.staff||v.stylist||'')!==pr.name));
   if(v){const k=billItems(v).findIndex(it=>(it.staff||v.stylist||'')!==pr.name);put('flags',{visitId:v.id,k,item:billItems(v)[k].name,date:v.date,staffId:pr.id,staffName:pr.name,kind:'secondary',note:'I explained this service to the client at reception',status:'open',at:new Date().toISOString(),demo:true})}}
  return Promise.all(ps)}
+
+/* ======== online mode: Firebase project "ewowlve" ========
+   Every salon's data is saved in Firestore under salons/<id>/..., protected by firestore.rules.
+   Owners log in with mobile number + password, staff with their name + 6-digit PIN, the team with email + password.
+   ?demo links keep working on the device only. */
+const FB_CONFIG={apiKey:'AIzaSyBPtRHJZFOyiOWDaHltvQ5r61B2PPAZfHA',authDomain:'ewowlve.firebaseapp.com',projectId:'ewowlve',storageBucket:'ewowlve.firebasestorage.app',messagingSenderId:'64702507348',appId:'1:64702507348:web:cf1b3113bb7fba71ecc0c1'};
+const FB_V='10.14.1';
+const CLOUD=!!FB_CONFIG.apiKey&&!new URLSearchParams(location.search).has('demo');
+const SPL=()=>CLOUD?6:4;
+const APP_BASE=(()=>{const p=location.pathname,i=p.indexOf('/salonstudiopro/');return i>=0?p.slice(0,i)+'/salonstudiopro/':p.replace(/[^/]*$/,'')})();
+const curSlug=()=>decodeURIComponent(location.pathname.slice(APP_BASE.length)).split('/')[0].replace(/^index\.html$/,'').toLowerCase();
+const appUrl=s=>location.origin+APP_BASE+(s||'');
+const ownerEmail=p=>ten(p)+'@owner.salonstudiopro.app';
+const staffEmail=k=>k+'@staff.salonstudiopro.app';
+const slugify=n=>String(n||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'').slice(0,30);
+const RESERVED=['admin','index','demo','staff','salonstudiopro','login','api'];
+let FBA=null,FBS=null,authBusy=false,SLUGINFO=null,unsubs=[],salonUnsub=null;
+const jsLoad=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(t)});
+async function fbInit(){if(FBS)return true;
+ try{for(const f of['app','auth','firestore'])await jsLoad(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-${f}-compat.js`)}catch(e){return false}
+ if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);FBA=firebase.auth();FBS=firebase.firestore();
+ try{FBS.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}try{await FBS.enablePersistence({synchronizeTabs:true})}catch(e){}return true}
+const authMsg=e=>{const c=(e&&e.code)||'';return /invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?T('Wrong mobile number or password.'):c==='auth/network-request-failed'?T('No internet connection. Try again.'):c==='auth/too-many-requests'?T('Too many tries. Wait a few minutes and try again.'):c==='auth/weak-password'?T('Use at least 6 characters.'):(e.message||c)};
+const accFromDoc=(id,d)=>({id,name:d.name||'',owner:d.owner||'',phone:d.phone||'',city:d.city||'',slug:d.slug||'',created:d.created||'',ends:d.ends||'',plan:d.plan||'premium',trial:!!d.trial,life:!!d.life,pack:d.pack||'',cloud:true});
+const setUrl=slug=>{try{history.replaceState(null,'',APP_BASE+(slug||'')+location.hash)}catch(e){}};
+
+async function cloudBoot(){gate('loading');if(!await fbInit())return gate('offline');
+ FBA.onAuthStateChanged(u=>{if(!authBusy)routeUser(u)})}
+async function isAdmin(u){try{return(await FBS.doc('admins/'+u.uid).get()).exists}catch(e){return false}}
+async function routeUser(u){const q=new URLSearchParams(location.search);
+ if(q.has('admin')){if(u&&await isAdmin(u))return gate('cpanel');return gate('cadmin')}
+ if(!u)return cloudLoginScreen(q.has('staff'));
+ let me=null;try{const d=await FBS.doc('users/'+u.uid).get();me=d.exists?d.data():null}catch(e){if(e.code==='unavailable')return gate('offline')}
+ if(!me){if(await isAdmin(u)){location.search='?admin';return}await FBA.signOut();return}
+ let sd;try{sd=await FBS.doc('salons/'+me.sid).get()}catch(e){return gate('offline')}
+ if(!sd.exists){await FBA.signOut();toast(T('This salon was not found.'));return}
+ const acc=accFromDoc(sd.id,sd.data());watchSalon(acc.id);setUrl(acc.slug);
+ if(me.role==='staff'){if(acc.ends<today()){await FBA.signOut();toast(T('Your salon’s plan has ended. Ask your manager.'));return}return staffEnter(acc,me.staffId)}
+ enterApp(acc,!!q.has('new'))}
+async function slugInfo(slug){if(!slug)return null;try{const d=await FBS.doc('slugs/'+slug).get();return d.exists?{slug,...d.data()}:null}catch(e){return null}}
+async function cloudLoginScreen(staff){if(!FBS){gate('loading');if(!await fbInit())return gate('offline')}
+ const sl=curSlug();SLUGINFO=sl?await slugInfo(sl):null;
+ if(sl&&!SLUGINFO){gView='';G.hidden=true;return gate('home'),toast(T('That salon link was not found. Check the spelling.'))}
+ if(staff)return gate('cslogin',SLUGINFO);return gate('clogin',SLUGINFO)}
+function watchSalon(sid){salonUnsub&&salonUnsub();salonUnsub=FBS.doc('salons/'+sid).onSnapshot(d=>{if(!d.exists)return;const n=accFromDoc(d.id,d.data());
+ if(gView==='expired'&&gArg&&gArg.id===sid){if(n.ends>=today())enterApp(n);return}
+ if(!ACC||ACC.id!==sid)return;const ch=n.plan!==ACC.plan||n.ends!==ACC.ends||n.trial!==ACC.trial||n.life!==ACC.life;Object.assign(ACC,n);
+ if(!ch||SP)return;if(ACC.ends<today())return gate('expired',ACC);applyCustom(ACC);route();toast(T('Your plan has been updated'))},()=>{})}
+function cloudStore(sid){unsubs.forEach(u=>u());unsubs=[];COLS.forEach(c=>S[c]=new Map());const base=FBS.doc('salons/'+sid);
+ db={doc:p=>{const[c,i]=p.split('/');return base.collection(c).doc(i)},collection:c=>base.collection(c)};mode='db';LK='';
+ let pend=COLS.length;return new Promise(res=>{const done=()=>{if(--pend===0)res()};
+  COLS.forEach(c=>{let fst=true;unsubs.push(base.collection(c).onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>m.set(d.id,{...d.data(),id:d.id}));S[c]=m;
+   if(fst){fst=false;done()}else if(G.hidden||SP){if(SP)drawPortal();else render()}},e=>{if(fst){fst=false;done()}console.warn(c,e.code)}))})})}
+async function cloudSettings(acc){if(S.settings.get('main'))return;try{const d=await db.doc('settings/main').get();if(d.exists)S.settings.set('main',{...d.data(),id:'main'})}catch(e){}}
+async function cloudLogout(staff){unsubs.forEach(u=>u());unsubs=[];salonUnsub&&salonUnsub();salonUnsub=null;const slug=ACC&&ACC.slug;SP=null;ACC=null;applyCustom(null);COLS.forEach(c=>S[c]=new Map());mode='loading';
+ try{sessionStorage.removeItem(STF_KEY)}catch(e){}authBusy=true;try{await FBA.signOut()}catch(e){}authBusy=false;setUrl(slug);cloudLoginScreen(!!staff)}
+async function cloudStaffPin(s,pin){pinBuf='';drawDots();const m=$('#pinMsg');if(m)m.textContent=T('Checking…');
+ try{await FBA.signInWithEmailAndPassword(staffEmail(s.key),pin)}catch(e){pinFails++;const d=$('#dots');if(d){d.classList.add('shake');setTimeout(()=>{d.classList.remove('shake');drawDots()},400)}
+  if(m)m.textContent=e.code==='auth/too-many-requests'?T('Too many tries. Wait a few minutes.'):/credential|password|not-found/.test(e.code||'')?T('Wrong PIN, try again.'):authMsg(e)}}
+async function cloudPackCheck(c){const code=String(c||'').toUpperCase().replace(/[^0-9A-Z]/g,'');let d;
+ try{d=await FBS.doc('packs/'+code).get()}catch(e){return gErr(T('Could not check the code. Check your internet connection.'))}
+ if(!d.exists)return gErr(T('That trial code is not valid. Check it was typed correctly.'));if(d.data().used)return gErr(T('This trial code has already been used.'));
+ gate('trial',{pack:code,k:'premium',e:addDays(today(),TRIAL_DAYS)})}
+async function cloudSignup(fd){const info=gArg||{},n=String(fd.get('n')).trim(),owner=String(fd.get('o')).trim(),p=String(fd.get('p')).trim(),city=String(fd.get('c')||'').trim(),pw=String(fd.get('pin')),pw2=String(fd.get('pin2'));
+ if(!info.pack)return gErr(T('Enter your trial code first.'));if(ten(p).length<10)return gErr(T('Enter a 10-digit mobile number.'));
+ if(pw.length<6)return gErr(T('Use at least 6 characters for the password.'));if(pw!==pw2)return gErr(T('The two passwords don’t match.'));
+ gErr(T('Creating your salon…'));authBusy=true;let cred;
+ try{cred=await FBA.createUserWithEmailAndPassword(ownerEmail(p),pw)}catch(e){authBusy=false;return gErr(e.code==='auth/email-already-in-use'?T('This mobile number already has a salon. Use Log in.'):authMsg(e))}
+ const u=cred.user,sid=FBS.collection('salons').doc().id;let base=slugify(n);if(base.length<3||RESERVED.includes(base))base=(base||'salon')+'salon';let slug=base,i=1;
+ try{while((await FBS.doc('slugs/'+slug).get()).exists)slug=base+(++i)}catch(e){}
+ const ends=info.e||addDays(today(),TRIAL_DAYS),FV=firebase.firestore.FieldValue,b=FBS.batch();
+ b.set(FBS.doc('salons/'+sid),{name:n,owner,phone:p,city,slug,ownerUid:u.uid,plan:'premium',trial:true,life:false,ends,endsAt:firebase.firestore.Timestamp.fromDate(new Date(ends+'T23:59:59+05:30')),pack:info.pack,created:today(),createdAt:FV.serverTimestamp()});
+ b.set(FBS.doc('slugs/'+slug),{sid,name:n,staff:[]});b.set(FBS.doc('users/'+u.uid),{sid,role:'owner'});b.update(FBS.doc('packs/'+info.pack),{used:true,sid,usedAt:FV.serverTimestamp()});
+ try{await b.commit()}catch(e){try{await u.delete()}catch(x){}authBusy=false;return gErr(T('Could not create your salon: {0}',[e.message||e.code]))}
+ authBusy=false;toast('Welcome to '+BRAND.name+'!');const acc=accFromDoc(sid,{name:n,owner,phone:p,city,slug,plan:'premium',trial:true,life:false,ends,pack:info.pack,created:today()});
+ watchSalon(sid);setUrl(slug);enterApp(acc,true)}
+async function cloudBackupCopy(acc){if(!acc)return;toast(T('Preparing backup…'));if(!ACC||mode!=='db')await cloudStore(acc.id);const o={};COLS.forEach(c=>o[c]=all(c));copy(JSON.stringify(o))}
+function cloudChangePw(staff){const L=staff?T('PIN'):T('password');
+ modal({title:staff?T('Change PIN'):T('Change password'),submit:T('Save'),body:`<div class="fg2" style="grid-template-columns:1fr"><label>${T('Current {0}',[L])}<input name="o" type="password" required autocomplete="current-password" ${staff?'inputmode="numeric" maxlength="6"':''}></label><label>${staff?T('New 6-digit PIN'):T('New password (at least 6 characters)')}<input name="n" type="password" required autocomplete="new-password" ${staff?'inputmode="numeric" maxlength="6"':''}></label><label>${T('Type it again')}<input name="n2" type="password" required autocomplete="new-password" ${staff?'inputmode="numeric" maxlength="6"':''}></label></div>`,
+ async onSubmit(fd){const o=String(fd.get('o')),n=String(fd.get('n'));if(n!==String(fd.get('n2'))){toast(T('The two don’t match.'));return false}
+  if(staff?!/^\d{6}$/.test(n):n.length<6){toast(staff?T('The PIN must be 6 digits.'):T('Use at least 6 characters.'));return false}
+  const u=FBA.currentUser;try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o));await u.updatePassword(n);toast(staff?T('PIN changed'):T('Password changed'))}
+  catch(e){toast(/credential|password/.test(e.code||'')?T('The current {0} is wrong.',[L]):authMsg(e));return false}}})}
+/* staff logins: the owner makes a separate login for each staff member (a second Firebase app, so the owner stays logged in) */
+function staffMaker(){return(firebase.apps.find(a=>a.name==='staffmaker')||firebase.initializeApp(FB_CONFIG,'staffmaker')).auth()}
+async function syncSlugStaff(){if(!ACC||!ACC.slug)return;try{await FBS.doc('slugs/'+ACC.slug).set({sid:ACC.id,name:ACC.name,staff:all('staff').filter(x=>x.key&&x.pin&&!x.left).map(x=>({id:x.id,name:x.name,role:x.role||'',key:x.key}))})}catch(e){toast(T('Could not update the staff list: {0}',[e.message||e.code]))}}
+function cloudStaffLoginForm(s){let newPin='';
+ modal({title:T('Staff login for {0}',[s.name]),submit:'Save',body:`<p class="sm">${s.key?T('Login is on. Type a new PIN to change it.'):T('Create a 6-digit PIN for this person. They use it on their own phone to see their target, incentive, entries and leave.')}</p>
+ <div class="fg2"><label>${T('New 6-digit PIN')}<input name="pin" inputmode="numeric" pattern="\\d{6}" maxlength="6" autocomplete="off" ${s.key?'':'required'}></label></div>${s.key?`<label class="chk"><input type="checkbox" name="off"> ${T('Turn off this login')}</label>`:''}`,
+ async onSubmit(fd){const cur=S.staff.get(s.id);
+  if(fd.get('off')==='on'){if(cur.uid)try{await FBS.doc('users/'+cur.uid).delete()}catch(e){}await put('staff',{...cur,pin:'',key:'',uid:''});await syncSlugStaff();toast(T('Login turned off'));return}
+  const pin=String(fd.get('pin')||'');if(!pin&&cur.key)return;if(!/^\d{6}$/.test(pin)){toast(T('The PIN must be 6 digits.'));return false}
+  toast(T('Creating login…'));const key=(ACC.id+'-'+s.id+'-'+Date.now().toString(36)).toLowerCase().replace(/[^a-z0-9-]/g,'');const a2=staffMaker();let nu;
+  try{await a2.setPersistence(firebase.auth.Auth.Persistence.NONE);nu=(await a2.createUserWithEmailAndPassword(staffEmail(key),pin)).user;await a2.signOut()}catch(e){toast(T('Could not create the login: {0}',[authMsg(e)]));return false}
+  try{await FBS.doc('users/'+nu.uid).set({sid:ACC.id,role:'staff',staffId:s.id});if(cur.uid&&cur.uid!==nu.uid)await FBS.doc('users/'+cur.uid).delete().catch(()=>{})}catch(e){toast(T('Could not save the login: {0}',[e.message||e.code]));return false}
+  await put('staff',{...cur,pin:'cloud',key,uid:nu.uid});await syncSlugStaff();newPin=pin},
+ after(){if(newPin)setTimeout(()=>sloginDone(S.staff.get(s.id),newPin),60)}})}
+
+/* ---------- online screens ---------- */
+const backHome='<button class="lnk" data-g="home">Back</button>';
+Object.assign(GV,{
+ loading:()=>auth(`<div style="text-align:center;padding:30px 0"><div class="spinner"></div><p class="mute sm" style="margin-top:14px">${T('Loading…')}</p></div>`),
+ offline:()=>auth(`<h2>${T('No internet connection')}</h2><p class="mute sm">${T('Connect to the internet once to open your salon. After that, it also works offline.')}</p><button class="btn" style="width:100%" onclick="location.reload()">${T('Try again')}</button>`),
+ clogin:info=>auth(`<div style="text-align:center">${info?av(info.name,1)+`<h2 style="margin:10px 0 4px">${esc(info.name)}</h2>`:`<h2>${T('Log in')}</h2>`}<p class="mute sm">${T('Owner login')}</p></div>
+ <form data-f="clogin"><div class="fg2" style="grid-template-columns:1fr"><label>${T('Mobile number')}<input name="p" inputmode="tel" required autocomplete="username"></label><label>${T('Password')}<input name="pw" type="password" required autocomplete="current-password"></label></div><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">${T('Log in')}</button></form>
+ <div class="row" style="justify-content:center;gap:16px;margin-top:14px">${info&&(info.staff||[]).length?`<button class="lnk" data-g="cslogin">${T('Staff login')}</button>`:''}<button class="lnk" data-g="cforgot">${T('Forgot password?')}</button></div>
+ <p class="note" style="text-align:center;margin-top:10px">${T('New salon?')} <button class="lnk" data-g="code">${T('Enter your trial code')}</button></p>${info?'':backHome}`),
+ cslogin:info=>auth(info?`<div style="text-align:center">${av(info.name,1)}<h2 style="margin:10px 0 4px">${esc(info.name)}</h2><p class="mute sm">${T('Staff login · tap your name')}</p></div>
+ <div class="accs">${(info.staff||[]).length?info.staff.map(x=>`<button data-g="cstaff" data-id="${esc(x.id)}">${av(x.name)}<span><b>${esc(x.name)}</b><small>${esc(x.role||'')}</small></span></button>`).join(''):`<p class="empty">${T('No staff logins yet. Ask your manager to create one on the Staff page.')}</p>`}</div>
+ <div style="text-align:center"><button class="lnk" data-g="clogin" style="margin-top:12px">${T('Manager login')}</button></div>`
+ :`<h2>${T('Staff login')}</h2><p class="mute sm">${T('Open the salon link your manager sent you, for example {0}',[esc(appUrl('yoursalon'))+'?staff'])}</p>${backHome}`),
+ cforgot:()=>auth(`<h2>${T('Forgot your password?')}</h2><p class="mute sm">${T('For your safety, we reset passwords ourselves. Message us from your registered mobile number and we will set a new one for you.')}</p>${BRAND.whatsapp?`<a class="btn gold" style="text-decoration:none;width:100%;justify-content:center" target="_blank" rel="noopener" href="${waBrand('Hi! I forgot my '+BRAND.name+' password. Please reset it.'+(SLUGINFO?' Salon: '+SLUGINFO.name:''))}">${T('Message us on WhatsApp')}</a>`:''}<button class="lnk" data-g="clogin">${T('Back')}</button>`),
+ cadmin:()=>auth(`<h2>${T('Team login')}</h2><p class="mute sm">${T('For the {0} team.',[esc(BRAND.name)])}</p><form data-f="cadmin"><div class="fg2" style="grid-template-columns:1fr"><label>Email<input name="e" type="email" required autocomplete="username"></label><label>${T('Password')}<input name="pw" type="password" required autocomplete="current-password"></label></div><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">${T('Log in')}</button></form><button class="lnk" data-g="cadmreset">${T('Set or reset my password by email')}</button>`),
+ cpanel:()=>{setTimeout(loadSalons,0);return `<div class="adm"><div class="lin"><header class="lnav">${mark()}<span class="row"><button class="btn ghost lgh" data-g="cadmout">Log out</button></span></header>
+ <div class="card" style="margin-bottom:18px"><div class="row sp"><h3>Salons</h3><span class="row"><span class="note" id="slNote"></span><button class="btn sm ghost" data-g="cslrefresh">Refresh</button></span></div><div id="slBody" style="margin-top:12px"></div></div>
+ <div class="card" style="margin-bottom:18px"><h3>Trial pack codes</h3><p class="sm mute">Each code gives one salon a ${TRIAL_DAYS}-day free Premium trial and works once. Print them and put one in each pack.</p><form data-f="cpacks" class="row" style="margin-top:10px"><label style="flex:0 1 160px">How many<input name="n" type="number" min="1" max="200" value="10" required></label><button class="btn gold">Make codes</button><button type="button" class="btn ghost" data-g="cunused">Show unused codes</button></form><div id="packOut"></div></div></div></div>`}});
+let SALONS=[];
+async function loadSalons(){const body=$('#slBody'),note=$('#slNote');if(!body)return;note.textContent=T('Loading…');
+ try{SALONS=(await FBS.collection('salons').get()).docs.map(d=>({id:d.id,...d.data()}))}catch(e){body.innerHTML=`<p class="sm down">${esc(e.message||e.code)}</p>`;note.textContent='';return}
+ SALONS.sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));const t=today();
+ const st=r=>r.ends<t?['Ended','#b3263e']:r.trial?['Trial','#b0741c']:r.life?['Lifetime','#5d3a6e']:['Paid','#237a4b'];
+ note.textContent=T('{0} salons',[SALONS.length]);
+ body.innerHTML=SALONS.length?`<table class="stack"><thead><tr><th>Salon</th><th>Plan</th><th>Status</th><th>Ends</th><th>Joined</th><th></th></tr></thead><tbody>${SALONS.map(r=>`<tr><td><b>${esc(r.name)}</b><div class="note">${esc([r.owner,r.phone,r.city].filter(Boolean).join(' · '))}</div><div class="note"><a href="${esc(appUrl(r.slug))}" target="_blank" rel="noopener">${esc(appUrl(r.slug).replace(/^https?:\/\//,''))}</a></div></td><td>${esc((PLANS[r.plan]||{}).name||r.plan)}</td><td><span class="bd" style="background:${st(r)[1]};color:#fff">${st(r)[0]}</span></td><td>${fmtD(r.ends)}</td><td>${fmtD(r.created)}</td><td><button class="btn sm" data-g="csetplan" data-id="${esc(r.id)}">Set plan</button> ${r.phone?`<a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(r.phone)}">WhatsApp</a>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No salons yet. Make trial pack codes below.</p>'}
+function setPlanForm(r){modal({title:T('Set plan for {0}',[r.name]),submit:'Save plan',body:`<div class="fg2"><label>Plan<select name="k">${PLAN_KEYS.map(k=>`<option value="${k}"${k===r.plan?' selected':''}>${PLANS[k].name}</option>`).join('')}</select></label><label>Period<select name="d">${PERIODS.map(([k,n])=>`<option value="${k}"${k==='12'?' selected':''}>${n}</option>`).join('')}<option value="srv">Lifetime: next year of server charges</option><option value="date">Custom end date</option></select></label><label>Paid from<input name="f" type="date" value="${r.ends&&r.ends>today()&&!r.trial?addDays(r.ends,1):today()}"></label><label>Custom end date<input name="e" type="date"></label></div><p class="note">Current: ${esc((PLANS[r.plan]||{}).name||'')} ${r.trial?'trial':''} until ${fmtD(r.ends)}. The salon's app switches over by itself.</p>`,
+ async onSubmit(fd){const d=fd.get('d'),k=fd.get('k'),f=fd.get('f')||today();let e,l=false;
+  if(d==='date'){e=fd.get('e');if(!e){toast('Choose the custom end date');return false}}else if(d==='life'||d==='srv'){e=addDays(f,364);l=true}else{const x=pd(f);x.setMonth(x.getMonth()+(+d));e=addDays(ymd(x),-1)}
+  try{await FBS.doc('salons/'+r.id).update({plan:k,trial:false,life:l||(!!r.life&&d==='date'),ends:e,endsAt:firebase.firestore.Timestamp.fromDate(new Date(e+'T23:59:59+05:30')),planSetAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(x){toast('Could not save: '+(x.message||x.code));return false}
+  toast(`${r.name}: ${PLANS[k].name}${l?' lifetime':''} until ${fmtD(e)}`);loadSalons()}})}
+Object.assign(FORMS,{
+ async clogin(fd){gErr(T('Logging in…'));try{await FBA.signInWithEmailAndPassword(ownerEmail(fd.get('p')),String(fd.get('pw')))}catch(e){gErr(authMsg(e))}},
+ async cadmin(fd){gErr(T('Logging in…'));let u;try{u=(await FBA.signInWithEmailAndPassword(String(fd.get('e')).trim(),String(fd.get('pw')))).user}catch(e){return gErr(/credential|password|not-found/.test(e.code||'')?'Wrong email or password.':authMsg(e))}
+  if(!await isAdmin(u)){await FBA.signOut();return gErr('This account is not on the team.')}gate('cpanel')},
+ async cpacks(fd){const n=Math.min(200,Math.max(1,+fd.get('n')||1)),L=[];for(let i=0;i<n;i++)L.push(await makePack());const FV=firebase.firestore.FieldValue;
+  try{for(let i=0;i<L.length;i+=400){const b=FBS.batch();L.slice(i,i+400).forEach(c=>b.set(FBS.doc('packs/'+c.replace(/-/g,'')),{used:false,at:FV.serverTimestamp(),made:today()}));await b.commit()}}catch(e){toast('Could not save codes: '+(e.message||e.code));return}
+  showPacks(L,`${L.length} new codes saved online. Each works once.`)}});
+function showPacks(L,msg){$('#packOut').innerHTML=`<div class="packs">${L.map(c=>`<code>${c}</code>`).join('')}</div><div class="row" style="margin-top:12px"><button type="button" class="btn" id="pkPrint">Print pack cards</button><button type="button" class="btn ghost" id="pkCopy">Copy codes</button></div><p class="note">${esc(msg)}</p>`;
+ $('#pkCopy').onclick=()=>copy(L.join('\n'));$('#pkPrint').onclick=()=>printPacks(L)}
+const fmtPack=c=>c.slice(0,3)+'-'+c.slice(3,6)+'-'+c.slice(6);
+G.addEventListener('click',async e=>{const el=e.target.closest('[data-g]');if(!el||!CLOUD)return;const g=el.dataset.g;const H={
+ cslogin:()=>gate('cslogin',SLUGINFO),clogin:()=>gate('clogin',SLUGINFO),cforgot:()=>gate('cforgot'),clogout:()=>cloudLogout(),
+ cstaff:()=>{const s=(SLUGINFO&&SLUGINFO.staff||[]).find(x=>x.id===el.dataset.id);if(s)gate('spin',{acc:SLUGINFO,s})},
+ cadmout:async()=>{await FBA.signOut();gate('cadmin')},cslrefresh:()=>loadSalons(),
+ csetplan:()=>{const r=SALONS.find(x=>x.id===el.dataset.id);if(r)setPlanForm(r)},
+ cunused:async()=>{try{const q=await FBS.collection('packs').where('used','==',false).get();const L=q.docs.map(d=>fmtPack(d.id));showPacks(L,L.length?`${L.length} unused codes.`:'No unused codes.')}catch(x){toast(x.message||x.code)}},
+ cadmreset:async()=>{const em=(G.querySelector('input[name=e]')||{}).value;if(!em){gErr('Type your email first.');return}try{await FBA.sendPasswordResetEmail(em.trim())}catch(x){}gErr('If this email is on the team, a link to set your password is on its way. Check your inbox and spam.')}};
+ if(H[g]){e.stopImmediatePropagation();e.preventDefault();H[g]()}},true);
 
 /* ---------- preview of a custom build (?demo=<key>) ---------- */
 function openPreview(key){const pk=PLANS[key]?key:'';const cu=pk?{key,name:'Glow Studio',features:PLANS[pk].f,slotStaff:2}:CUSTOM.find(c=>c.key===key);if(!cu)return openDemo();const id='demo-'+key;let a=accounts();let acc=a.find(x=>x.id===id);
