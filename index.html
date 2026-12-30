@@ -2031,7 +2031,7 @@ function seedPortal(cu){if(!cu||!cu.features.includes('staff')||!ACC||!ACC.demo)
 const FB_CONFIG={apiKey:'AIzaSyBPtRHJZFOyiOWDaHltvQ5r61B2PPAZfHA',authDomain:'ewowlve.firebaseapp.com',projectId:'ewowlve',storageBucket:'ewowlve.firebasestorage.app',messagingSenderId:'64702507348',appId:'1:64702507348:web:cf1b3113bb7fba71ecc0c1'};
 const FB_V='10.14.1';
 /* Razorpay: the /exec link of the payments Apps Script (backup/payments.gs). Empty = plan buttons go to WhatsApp. */
-const PAY_URL='';
+const PAY_URL='https://script.google.com/macros/s/AKfycbypV9Jn32_F0fvpCpJHAXtKLofTQz1u9UzUs--iN9MmK5nHFiP8UPLLHeahCmldyOcM/exec';
 const canPay=acc=>!!(CLOUD&&PAY_URL&&acc&&acc.cloud&&!acc.demo);
 const payBtn=(acc,k,p,label,cls)=>`<button type="button" class="btn ${cls||''}" style="width:100%;justify-content:center" data-pay="${k}|${p}">${label}</button>`;
 let rzpLoad=null;
