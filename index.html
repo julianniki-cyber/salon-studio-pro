@@ -1401,8 +1401,8 @@ trial:info=>auth(`<h2>${info&&(info.o||info.n)?'Welcome, '+esc(first(info.o||inf
 ${CLOUD?`<label>Create a password (at least 6 characters)<input name="pin" type="password" minlength="6" required autocomplete="new-password"></label><label>Type the password again<input name="pin2" type="password" minlength="6" required autocomplete="new-password"></label>`:`<label>Create a 4-digit PIN<input name="pin" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label><label>Type the PIN again<input name="pin2" type="password" inputmode="numeric" pattern="\\d{4}" maxlength="4" required></label>`}</div>
 <p class="sm down" id="gErr"></p><button class="btn gold" style="width:100%">Open my salon</button></form><p class="note">${CLOUD?'You log in with your mobile number and this password. Your salon\'s data is saved securely online and backed up.':'Your salon\'s data is saved on this device. Use Setup → Copy backup to keep a copy.'}</p>${USAGE_URL?'<p class="note">During the trial, usage numbers (counts and totals only, never client names or phone numbers) are shared with our team so we can help you.</p>':''}<button class="lnk" data-g="home">Back</button>`),
 expired:acc=>authW(`<h2>${acc.trial?T('Your free trial has ended'):acc.life?T('Yearly server charges are due'):T('Your plan has ended')}</h2><p class="mute sm">${acc.life?T("{0}'s server charges were paid until {1}. Pay {2} to continue for another year.",[esc(acc.name),fmtD(acc.ends),inr(SERVER_FEE)]):T("{0}'s {1} ended on {2}. Choose a plan to keep using the app.",[esc(acc.name),acc.trial?T('trial'):PLANS[subOf(acc)].name+' '+T('plan'),fmtD(acc.ends)])} ${T('Your data is safe on this device.')}</p>
-${acc.life?(BRAND.whatsapp?`<a class="btn gold" style="text-decoration:none" target="_blank" rel="noopener" href="${waBrand(`Hi! I would like to pay the ${inr(SERVER_FEE)} yearly server charge for ${acc.name} (${acc.phone}).`)}">${T('Pay {0} server charges',[inr(SERVER_FEE)])}</a>`:''):planGrid(acc)}
-${CLOUD?`<p class="note" style="margin-top:16px">${T('Paid already? This screen unlocks by itself as soon as we switch on your plan.')}</p><div class="row" style="margin-top:12px"><button class="btn ghost sm" data-g="bk">Copy my data backup</button><button class="lnk" data-g="clogout">Log out</button></div>`:''}<div ${CLOUD?'hidden':''}><h3 style="margin-top:20px">${T('Paid already?')}</h3><p class="sm mute">${T('Enter the unlock code we sent you.')}</p>
+${acc.life?(canPay(acc)?payBtn(acc,'','srv',T('Pay {0} server charges',[inr(SERVER_FEE)]),'gold'):BRAND.whatsapp?`<a class="btn gold" style="text-decoration:none" target="_blank" rel="noopener" href="${waBrand(`Hi! I would like to pay the ${inr(SERVER_FEE)} yearly server charge for ${acc.name} (${acc.phone}).`)}">${T('Pay {0} server charges',[inr(SERVER_FEE)])}</a>`:''):planGrid(acc)}
+${CLOUD?`<p class="note" style="margin-top:16px">${(PAY_URL?T('After you pay, this screen unlocks by itself.'):T('Paid already? This screen unlocks by itself as soon as we switch on your plan.'))}</p><div class="row" style="margin-top:12px"><button class="btn ghost sm" data-g="bk">Copy my data backup</button><button class="lnk" data-g="clogout">Log out</button></div>`:''}<div ${CLOUD?'hidden':''}><h3 style="margin-top:20px">${T('Paid already?')}</h3><p class="sm mute">${T('Enter the unlock code we sent you.')}</p>
 <form data-f="extend" style="margin-top:8px"><label>Unlock code<input name="c" required autocomplete="off"></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Unlock</button></form>
 <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-g="bk">Copy my data backup</button><button class="lnk" data-g="login">Other salon</button></div></div>`),
 forgot:acc=>auth(`<h2>Reset your PIN</h2><p class="mute sm">Ask us for a PIN reset code for ${esc(acc.name)}, then set a new PIN.</p>
@@ -1571,14 +1571,14 @@ function planGrid(acc){const cur=acc&&!acc.trial&&!acc.demo?subOf(acc):'';
   return `<div class="card pcard ${k==='standard'?'pop':''} ${cur===k?'cur':''}">${k==='standard'?`<span class="ptag">${T('Most popular')}</span>`:''}<h3>${PLANS[k].name}</h3>
   <div class="pr">${inr(pr)}<small>${l?' '+T('one-time*'):' / '+perName(PP)}</small></div><p class="note">${l?T('+ {0} a year server charges*',[inr(SERVER_FEE)]):PP==='1'?T('billed monthly'):T('{0} a month',[inr(Math.round(pr/+PP))])}</p>
   <ul class="pinc">${PLAN_INCL[k].map(x=>`<li>${x}</li>`).join('')}</ul>
-  ${cur===k?`<span class="note" style="color:#237a4b;font-weight:600">${T('Your current plan')}</span>`:''}${href?`<a class="btn ${k==='standard'?'gold':''}" style="width:100%;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="${href}">${cur===k?T('Renew {0}',[PLANS[k].name]):T('Choose {0}',[PLANS[k].name])}</a>`:`<span class="note">${T('Contact us to buy')}</span>`}</div>`}).join('')}</div>
+  ${cur===k?`<span class="note" style="color:#237a4b;font-weight:600">${T('Your current plan')}</span>`:''}${canPay(acc)?payBtn(acc,k,PP,(cur===k?T('Renew'):T('Pay'))+' '+inr(pr),k==='standard'?'gold':''):href?`<a class="btn ${k==='standard'?'gold':''}" style="width:100%;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="${href}">${cur===k?T('Renew {0}',[PLANS[k].name]):T('Choose {0}',[PLANS[k].name])}</a>`:`<span class="note">${T('Contact us to buy')}</span>`}</div>`}).join('')}</div>
  <p class="note" style="margin-top:10px">${T('*Lifetime is a one-time payment for the app. Server charges of {0} a year are paid separately.',[inr(SERVER_FEE)])}</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;PP=b.dataset.pp;const acc=G.hidden?ACC:(gArg&&gArg.id?gArg:null);$$('.pwrap').forEach(w=>w.outerHTML=planGrid(acc))});
 function planStatus(acc){const n=PLANS[subOf(acc)].name,dl=daysLeft(acc);
  const st=acc.trial?T('Free trial of {0}: every feature is on until {1}. Choose a plan before it ends to keep using the app.',[n,fmtD(acc.ends)])
   :acc.life?T('Lifetime plan. Server charges paid until {0}.',[fmtD(acc.ends)]):T('Paid until {0}.',[fmtD(acc.ends)]);
  return `<div class="card pstat"><div class="row sp"><div><span class="lab">${T('Your plan')}</span><h2 style="margin:2px 0">${n}${acc.trial?` <span class="bd">${T('Trial')}</span>`:''}</h2><p class="sm mute">${st}</p></div>${dl!==null?`<div class="pdays"><b>${Math.max(0,dl)}</b><span>${T('days left')}</span></div>`:''}</div>
- ${acc.life&&BRAND.whatsapp?`<a class="btn ghost sm" style="text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="${waBrand(`Hi! I would like to pay the ${inr(SERVER_FEE)} yearly server charge for ${acc.name} (${acc.phone}).`)}">${T('Pay server charges')}</a>`:''}</div>`}
+ ${acc.life&&canPay(acc)?`<div style="margin-top:10px;max-width:260px">${payBtn(acc,'','srv',T('Pay {0} server charges',[inr(SERVER_FEE)]),'ghost sm')}</div>`:acc.life&&BRAND.whatsapp?`<a class="btn ghost sm" style="text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="${waBrand(`Hi! I would like to pay the ${inr(SERVER_FEE)} yearly server charge for ${acc.name} (${acc.phone}).`)}">${T('Pay server charges')}</a>`:''}</div>`}
 const codeForm=id=>`<form id="${id}" class="row" style="margin-top:6px"><label style="flex:1 1 240px">${T('Unlock code')}<input name="c" required autocomplete="off"></label><button class="btn">${T('Unlock')}</button></form><p class="sm down" id="${id}E"></p>`;
 async function useUnlock(acc,c){const x=await readCode(c);if(!x||x.t!=='x'||ten(x.p)!==ten(acc.phone))return T('That code is not valid for this salon.');if(x.e<today())return T('That code has already expired.');
  acc.ends=x.e;if(x.k&&PLANS[x.k])acc.plan=x.k;acc.trial=false;acc.life=!!x.l;updAcc(acc);return''}
@@ -2030,6 +2030,29 @@ function seedPortal(cu){if(!cu||!cu.features.includes('staff')||!ACC||!ACC.demo)
    ?demo links keep working on the device only. */
 const FB_CONFIG={apiKey:'AIzaSyBPtRHJZFOyiOWDaHltvQ5r61B2PPAZfHA',authDomain:'ewowlve.firebaseapp.com',projectId:'ewowlve',storageBucket:'ewowlve.firebasestorage.app',messagingSenderId:'64702507348',appId:'1:64702507348:web:cf1b3113bb7fba71ecc0c1'};
 const FB_V='10.14.1';
+/* Razorpay: the /exec link of the payments Apps Script (backup/payments.gs). Empty = plan buttons go to WhatsApp. */
+const PAY_URL='';
+const canPay=acc=>!!(CLOUD&&PAY_URL&&acc&&acc.cloud&&!acc.demo);
+const payBtn=(acc,k,p,label,cls)=>`<button type="button" class="btn ${cls||''}" style="width:100%;justify-content:center" data-pay="${k}|${p}">${label}</button>`;
+let rzpLoad=null;
+const rzpJs=()=>rzpLoad||(rzpLoad=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://checkout.razorpay.com/v1/checkout.js';sc.onload=ok;sc.onerror=()=>{rzpLoad=null;no(new Error('net'))};document.head.appendChild(sc)}));
+async function payCall(body){const u=FBA&&FBA.currentUser;if(!u)throw new Error(T('Please log in again.'));body.idToken=await u.getIdToken();
+ const r=await fetch(PAY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error||T('Payment failed'));return j}
+let payBusy=false;
+async function payNow(acc,k,p,btn){if(payBusy)return;payBusy=true;const old=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent=T('Please wait…')}
+ const done=()=>{payBusy=false;if(btn){btn.disabled=false;btn.textContent=old}};
+ try{await rzpJs();const o=await payCall({action:'order',plan:k,period:p});
+  const rz=new Razorpay({key:o.keyId,order_id:o.orderId,amount:o.amount,currency:o.currency,name:BRAND.name,description:o.what+' · '+o.name,
+   prefill:{contact:'+91'+ten(o.phone)},notes:{salon:o.name},theme:{color:'#4a0f27'},
+   modal:{ondismiss:done},
+   handler:async r=>{toast(T('Payment received. Switching on your plan…'));
+    try{const v=await payCall({action:'verify',razorpay_order_id:r.razorpay_order_id,razorpay_payment_id:r.razorpay_payment_id,razorpay_signature:r.razorpay_signature});
+     toast(T('Thank you! Your plan is on until {0}.',[fmtD(v.ends)]))}
+    catch(e){toast(T('Payment received. Your plan will switch on within 15 minutes.'))}done()}});
+  rz.on('payment.failed',r=>{toast(T('Payment failed: {0}',[(r.error&&r.error.description)||'']))});rz.open()}
+ catch(e){toast(e.message==='net'||e.message==='Failed to fetch'?T('No internet. Please try again.'):e.message);done()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;e.preventDefault();const acc=G.hidden?ACC:(gArg&&gArg.id?gArg:null);if(!canPay(acc))return;
+ const [k,p]=b.dataset.pay.split('|');payNow(acc,k,p,b)});
 const CLOUD=!!FB_CONFIG.apiKey&&!new URLSearchParams(location.search).has('demo');
 const SPL=()=>CLOUD?6:4;
 const APP_BASE=(()=>{const p=location.pathname,i=p.indexOf('/salonstudiopro/');return i>=0?p.slice(0,i)+'/salonstudiopro/':p.replace(/[^/]*$/,'')})();
