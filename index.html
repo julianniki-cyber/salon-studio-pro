@@ -1392,9 +1392,9 @@ spin:({acc,s})=>auth(`<div style="text-align:center">${av(s.name,1)}<h2 style="m
 <div class="dots" id="dots">${'<i></i>'.repeat(SPL())}</div><p class="sm down" id="pinMsg" style="min-height:22px"></p>
 <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-g="skey" data-k="${n}">${n}</button>`).join('')}<span></span><button data-g="skey" data-k="0">0</button><button data-g="skey" data-k="del" aria-label="Delete">⌫</button></div>
 <p class="note">Forgot your PIN? Ask your manager to set a new one.</p><button class="lnk" data-g="slogin">Not you?</button></div>`),
-code:()=>auth(`<h2>Start your free trial</h2><p class="mute sm">Enter the code from your trial pack (like ABC-DEF-GHJK), or paste the trial link we sent you.</p>
-<form data-f="code"><label>Trial code or link<textarea name="c" rows="2" required autofocus autocapitalize="characters"></textarea></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Continue</button></form>
-${!ALLOW_SELF_TRIAL&&BRAND.whatsapp?`<p class="sm mute" style="margin-top:16px">No link yet? ${askBtn('ghost sm')}</p>`:''}<button class="lnk" data-g="home">Back</button>`),
+code:()=>auth(`<h2>Start your free trial</h2><p class="mute sm">${CLOUD?'Enter the code from your trial pack (like ABC-DEF-GHJK).':'Enter the code from your trial pack (like ABC-DEF-GHJK), or paste the trial link we sent you.'}</p>
+<form data-f="code"><label>${CLOUD?'Trial code':'Trial code or link'}<textarea name="c" rows="2" required autofocus autocapitalize="characters"></textarea></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Continue</button></form>
+${!ALLOW_SELF_TRIAL&&BRAND.whatsapp?`<p class="sm mute" style="margin-top:16px">No link yet? ${askBtn('ghost sm')}</p>`:''}${CLOUD?`<p class="note" style="margin-top:14px">Already using ${esc(BRAND.name)}? <button class="lnk" data-g="clogin">Log in</button></p>`:'<button class="lnk" data-g="home">Back</button>'}`),
 trial:info=>auth(`<h2>${info&&(info.o||info.n)?'Welcome, '+esc(first(info.o||info.n)):'Start your free trial'}</h2><p class="mute sm">${info?T('Your free Premium trial of {0} runs until <b>{1}</b>. Enter your salon details and set a PIN.',[esc(BRAND.name),fmtD(info.e)]):`Try Premium free for ${TRIAL_DAYS} days.`}</p>
 <form data-f="trial"><div class="fg2" style="grid-template-columns:1fr"><label>Salon name<input name="n" required value="${esc(info?.n)}"></label><label>Owner name<input name="o" required value="${esc(info?.o)}"></label>
 <label>Phone<input name="p" required inputmode="tel" value="${esc(info?.p)}"></label><label>City<input name="c" value="${esc(info?.c)}"></label>
@@ -2066,7 +2066,7 @@ async function slugInfo(slug){if(!slug)return null;try{const d=await FBS.doc('sl
 async function cloudLoginScreen(staff){if(!FBS){gate('loading');if(!await fbInit())return gate('offline')}
  const sl=curSlug();SLUGINFO=sl?await slugInfo(sl):null;
  if(sl&&!SLUGINFO){gView='';G.hidden=true;return gate('home'),toast(T('That salon link was not found. Check the spelling.'))}
- if(staff)return gate('cslogin',SLUGINFO);return gate('clogin',SLUGINFO)}
+ if(staff)return gate('cslogin',SLUGINFO);if(!sl&&!cloudLoginScreen.ask){cloudLoginScreen.ask=1;return gate('code')}return gate('clogin',SLUGINFO)}
 function watchSalon(sid){salonUnsub&&salonUnsub();salonUnsub=FBS.doc('salons/'+sid).onSnapshot(d=>{if(!d.exists)return;const n=accFromDoc(d.id,d.data());
  if(gView==='expired'&&gArg&&gArg.id===sid){if(n.ends>=today())enterApp(n);return}
  if(!ACC||ACC.id!==sid)return;const ch=n.plan!==ACC.plan||n.ends!==ACC.ends||n.trial!==ACC.trial||n.life!==ACC.life;Object.assign(ACC,n);
