@@ -204,6 +204,15 @@ body.locked{padding-bottom:0!important}
 .plogo{height:84px;width:auto;display:block;margin:-8px -10px}.auth .plogo{height:124px}.auth .plogo,.land .plogo{filter:drop-shadow(0 0 14px #f3b8c855) drop-shadow(0 0 34px #e8a0b833)}.land .lnav{padding-top:38px}.lnav .btn{white-space:nowrap}.land .plogo{height:112px;margin:0 -10px}@media(max-width:560px){.plogo{height:64px}.auth .plogo{height:96px}.land .plogo{height:70px}.land .lnav{padding-top:22px}}
 :root .adm{background:linear-gradient(var(--wine) 0,var(--wine) 210px,var(--bg) 210px) no-repeat,var(--bg)}.adm .lnav{color:#fff;padding:22px 0 26px}.adm .lnav .btn.lgh{color:#fff;border-color:#ffffff55;background:transparent}.adm .lnav .btn.lgh:hover{background:#ffffff14}.adm .lin>.card:first-of-type{box-shadow:0 18px 40px -22px #000a}.adm .plogo{margin:0;filter:drop-shadow(0 0 14px #f3b8c855) drop-shadow(0 0 34px #e8a0b833)}.lbrand .logo{width:40px;height:40px;font-size:20px;border-radius:12px}
 .btn.lgh{background:transparent;color:#fff;border-color:#ffffff55}
+.mwrap{position:relative;width:240px;aspect-ratio:1;pointer-events:none}
+.mvid{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
+.msp{position:absolute;inset:0}.msp i{position:absolute;left:var(--x);bottom:12%;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 6px 1px var(--c);opacity:0;animation:msp var(--t) ease-in var(--d) infinite}
+.msp i:nth-child(4n){border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);width:calc(var(--s)*2.4);height:calc(var(--s)*2.4);box-shadow:none}
+@keyframes msp{0%{opacity:0;transform:translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-170px) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.msp{display:none}}
+.lstage{position:relative}.mhero{position:absolute;left:-190px;bottom:-34px;width:270px;z-index:2}
+.mcode{width:190px;margin:-18px auto -28px;z-index:1}
+@media(max-width:820px){.mhero{position:relative;left:auto;bottom:auto;width:240px;margin:-10px auto -34px}}
 .lhero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;padding:28px 0 64px}
 .lhero h1{font-size:clamp(36px,5.6vw,60px);line-height:1.04;color:#fff;margin-bottom:18px}
 .lhero p{color:#f0c9d6;font-size:18px;margin:0 0 26px;max-width:34em}.lsm{font-size:14px!important;margin-top:16px!important;color:#e7b4c4!important}
@@ -1363,6 +1372,7 @@ const daysLeft=acc=>acc&&acc.ends?diff(today(),acc.ends):null;
 let ACC=null,gView='',gArg=null,pinBuf='',pinFails=0,pinLock=0;
 const G=$('#gate');
 const BI=k=>`<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+const mascot=(cls='')=>`<div class="mwrap ${cls}" aria-hidden="true"><video class="mvid" src="mascot.mp4" poster="mascot.jpg" autoplay muted loop playsinline preload="auto"><source src="mascot.webm" type="video/webm"><source src="mascot.mp4" type="video/mp4"></video><div class="msp">${Array.from({length:16},(_,i)=>`<i style="--x:${(i*37+11)%92+4}%;--d:${(i*0.41)%3.2}s;--t:${2.4+(i*0.7)%2}s;--s:${3+(i*5)%6}px;--c:${i%3?'#f7b6cb':'#e8c27a'}"></i>`).join('')}</div></div>`;
 const mark=()=>`<div class="lbrand"><img class="plogo" src="logo.webp" alt="${esc(BRAND.name)}" width="900" height="361"></div>`;
 const askBtn=(cls='gold')=>BRAND.whatsapp?`<a class="btn ${cls}" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${waNum(BRAND.whatsapp)}?text=${encodeURIComponent('Hi, I would like a free trial of '+BRAND.name+' for my salon.')}">Ask for a free trial</a>`:'';
 const GV={
@@ -1370,7 +1380,7 @@ home:()=>`<section class="land"><div class="lin"><header class="lnav">${mark()}<
 <div class="lhero"><div><h1>Run your whole salon from one app.</h1><p>${esc(BRAND.tagline)}</p>
 <div class="row">${ALLOW_SELF_TRIAL?'<button class="btn gold" data-g="trial">Start free trial</button>':askBtn()}<button class="btn ghost lgh" data-g="code">I have a trial code</button></div>
 <p class="lsm">Works on any phone or computer. Nothing to install. ${TRIAL_DAYS} days of Premium free with a trial pack.</p></div>
-<div><div class="phone"><div class="scr"><div class="ph1"><small>Good evening</small><b>Glow Studio</b><div class="ps"><span><b>6</b>bookings</span><span><b>₹14,200</b>today</span><span><b>2</b>birthdays</span></div></div>
+<div class="lstage">${mascot('mhero')}<div class="phone"><div class="scr"><div class="ph1"><small>Good evening</small><b>Glow Studio</b><div class="ps"><span><b>6</b>bookings</span><span><b>₹14,200</b>today</span><span><b>2</b>birthdays</span></div></div>
 <div class="pl">${[['AS','Ananya S.','11:00 · Hair spa','a0'],['RM','Rohan M.','12:30 · Haircut','a5'],['KI','Kavya I.','14:00 · Facial','a1'],['DR','Diya R.','16:15 · Colour','a3']].map(r=>`<div><span class="av ${r[3]}">${r[0]}</span><span><b>${r[1]}</b><small>${r[2]}</small></span><i>Done</i></div>`).join('')}</div>
 <div class="pb">${['dash','sales','clients','appts'].map((k,i)=>`<span class="${i?'':'on'}">${BI(k)}</span>`).join('')}</div></div></div><p class="lsm" style="text-align:center">Sample screen</p></div></div></div></section>
 <section class="lin feat"><h2>Everything a salon needs at the front desk</h2><div class="fgrid">${[['clients','Client profiles','Visit history, colour formulas, allergies, birthdays and preferred stylist.'],['members','Memberships & points','Sell plans with automatic discounts. Clients earn points and redeem rewards.'],['appts','Appointments','Book, remind and bill in one tap. Track no-shows.'],['sales','Sales reports','Today\'s takings, payment split, stylist sales and CSV export.'],['messages','WhatsApp bills & messages','Send receipt-style bills, birthday wishes and offers to the right clients.'],['stock','Inventory & stock alerts','Products go down by themselves when a service is billed. Get alerts before you run out.'],['staff','Staff, salary & incentives','Attendance, salary, incentive calculation and a login for each staff member.']].map(f=>`<div class="card">${BI(f[0])}<h3>${f[1]}</h3><p class="mute sm">${f[2]}</p></div>`).join('')}</div></section>
@@ -1394,7 +1404,7 @@ spin:({acc,s})=>auth(`<div style="text-align:center">${av(s.name,1)}<h2 style="m
 <div class="dots" id="dots">${'<i></i>'.repeat(SPL())}</div><p class="sm down" id="pinMsg" style="min-height:22px"></p>
 <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-g="skey" data-k="${n}">${n}</button>`).join('')}<span></span><button data-g="skey" data-k="0">0</button><button data-g="skey" data-k="del" aria-label="Delete">⌫</button></div>
 <p class="note">Forgot your PIN? Ask your manager to set a new one.</p><button class="lnk" data-g="slogin">Not you?</button></div>`),
-code:()=>auth(`<h2>Start your free trial</h2><p class="mute sm">${CLOUD?'Enter the code from your trial pack (like ABC-DEF-GHJK).':'Enter the code from your trial pack (like ABC-DEF-GHJK), or paste the trial link we sent you.'}</p>
+code:()=>authM(`<h2>Start your free trial</h2><p class="mute sm">${CLOUD?'Enter the code from your trial pack (like ABC-DEF-GHJK).':'Enter the code from your trial pack (like ABC-DEF-GHJK), or paste the trial link we sent you.'}</p>
 <form data-f="code"><label>${CLOUD?'Trial code':'Trial code or link'}<textarea name="c" rows="2" required autofocus autocapitalize="characters"></textarea></label><p class="sm down" id="gErr"></p><button class="btn" style="width:100%">Continue</button></form>
 ${!ALLOW_SELF_TRIAL&&BRAND.whatsapp?`<p class="sm mute" style="margin-top:16px">No link yet? ${askBtn('ghost sm')}</p>`:''}${CLOUD?`<p class="note" style="margin-top:14px">Already using ${esc(BRAND.name)}? <button class="lnk" data-g="clogin">Log in</button></p>`:'<button class="lnk" data-g="home">Back</button>'}`),
 trial:info=>auth(`<h2>${info&&(info.o||info.n)?'Welcome, '+esc(first(info.o||info.n)):'Start your free trial'}</h2><p class="mute sm">${info?T('Your free Premium trial of {0} runs until <b>{1}</b>. Enter your salon details and set a PIN.',[esc(BRAND.name),fmtD(info.e)]):`Try Premium free for ${TRIAL_DAYS} days.`}</p>
@@ -1452,7 +1462,8 @@ async function loadUsage(){const body=$('#usBody'),note=$('#usNote');if(!body)re
  $('#usForget').onclick=()=>{try{localStorage.removeItem(US_KEY)}catch(e){}loadUsage()}}
 G.addEventListener('click',e=>{if(e.target.id==='usRefresh')loadUsage()});
 const authW=inner=>`<div class="auth"><div style="width:min(1000px,100%)"><div class="row sp" style="margin-bottom:18px;color:#fff">${mark()}${I18.picker()}</div><div class="authc">${inner}</div></div></div>`;
-const auth=inner=>`<div class="auth"><div style="width:min(440px,100%)"><div class="row sp" style="margin-bottom:18px;color:#fff">${mark()}${I18.picker()}</div><div class="authc">${inner}</div></div></div>`;
+const auth=(inner,top='')=>`<div class="auth"><div style="width:min(440px,100%)"><div class="row sp" style="margin-bottom:18px;color:#fff">${mark()}${I18.picker()}</div>${top}<div class="authc" style="position:relative;z-index:2">${inner}</div></div></div>`;
+const authM=inner=>auth(inner,mascot('mcode'));
 function gate(v,arg){if(CLOUD){const M={login:'clogin',slogin:'cslogin',admin:'cadmin',panel:'cpanel',forgot:'cforgot'};if(M[v]){if(v==='slogin'||v==='login')return cloudLoginScreen(v==='slogin');v=M[v]}}gView=v;gArg=arg;pinBuf='';setBrand(['pin','forgot','expired','slogin'].includes(v)&&arg&&arg.id?custOf(arg):v==='spin'&&arg?custOf(arg.acc):null);SP=null;if(v==='panel')setTimeout(loadUsage,0);document.body.classList.add('locked');if(dlg.open)dlg.close();closeSheet();G.hidden=false;G.innerHTML=GV[v](arg);scrollTo(0,0);const f=G.querySelector('[autofocus]');if(f)f.focus()}
 const gErr=m=>{const e=$('#gErr');if(e)e.textContent=m};
 const drawDots=()=>{const d=$('#dots');if(d)[...d.children].forEach((i,k)=>i.classList.toggle('f',k<pinBuf.length))};
