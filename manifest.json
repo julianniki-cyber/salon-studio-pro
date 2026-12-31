@@ -3,8 +3,8 @@
   "short_name": "Studio Pro",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#4a0f27",
-  "theme_color": "#4a0f27",
+  "background_color": "#3e0720",
+  "theme_color": "#3e0720",
   "icons": [
     {
       "src": "icon-192.png",
